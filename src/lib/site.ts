@@ -9,8 +9,7 @@ export const SITE = {
   whatsappNumber: "2348012345678",
   hours: ["Mon to Sat, 9am to 7pm", "Sun, 12pm to 5pm"],
   bankAccounts: [
-    { bank: "GTBank", accountName: "Fidex", accountNumber: "0123456780" },
-    { bank: "Globus Bank", accountName: "Fidex", accountNumber: "2003633189" },
+    { bank: "Kuda MFB", accountName: "Fidex core concept", accountNumber: "3004407002" },
   ],
 };
 
