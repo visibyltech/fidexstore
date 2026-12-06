@@ -36,6 +36,7 @@ export async function GET(
       rating: p.rating,
       reviews_count: p.reviews_count,
       stock: p.stock,
+      size_stock: p.size_stock ?? {},
       category: category?.slug ?? null,
       category_name: category?.name ?? null,
     },
