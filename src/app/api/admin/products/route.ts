@@ -68,6 +68,11 @@ export async function POST(request: NextRequest) {
     oldPriceRaw != null && Number.isFinite(Number(oldPriceRaw)) ? Number(oldPriceRaw) : null;
   const stockRaw = Number(formData.get("stock"));
   const stock = Number.isInteger(stockRaw) ? stockRaw : 0;
+  const sizeStock: Record<string, number> = {};
+  for (const line of String(formData.get("sizeStock") ?? "").split(/[\\n,]+/)) {
+    const match = line.trim().match(/^([^:]+):\\s*(\\d+)$/);
+    if (match) sizeStock[match[1].trim()] = Number(match[2]);
+  }
 
   const db = getDb();
 
@@ -101,6 +106,7 @@ export async function POST(request: NextRequest) {
     rating: 0,
     reviews_count: 0,
     stock,
+    size_stock: sizeStock,
     is_active: true,
     created_at: now,
     updated_at: now,
