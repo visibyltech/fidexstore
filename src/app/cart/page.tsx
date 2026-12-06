@@ -30,7 +30,7 @@ export default function CartPage() {
         <div className="mt-8 flex flex-col gap-10 lg:flex-row lg:items-start">
           <ul className="flex-1 border-t border-ink/10">
             {items.map((item) => (
-              <li key={item.id} className="flex items-center gap-4 border-b border-ink/10 py-5">
+              <li key={`${item.id}-${item.size ?? "default"}`} className="flex items-center gap-4 border-b border-ink/10 py-5">
                 <Link href={`/product/${item.id}`} className="relative h-24 w-20 shrink-0 overflow-hidden bg-cream">
                   <ProductImage src={item.image} alt={item.name} fill sizes="80px" className="object-cover" />
                 </Link>
@@ -40,10 +40,11 @@ export default function CartPage() {
                     {item.name}
                   </Link>
                   <p className="mt-1 text-sm text-ink/60">₦{item.price.toLocaleString()} each</p>
+                  {item.size && <p className="mt-1 text-xs font-medium text-ink/70">Size: {item.size}</p>}
 
                   <div className="mt-3 flex w-fit items-center border border-ink/20">
                     <button
-                      onClick={() => updateQty(item.id, item.qty - 1)}
+                      onClick={() => updateQty(item.id, item.qty - 1, item.size)}
                       aria-label={`Decrease quantity of ${item.name}`}
                       className="px-2.5 py-1.5 text-ink/70 transition hover:text-gold"
                     >
@@ -53,7 +54,7 @@ export default function CartPage() {
                       {item.qty}
                     </span>
                     <button
-                      onClick={() => updateQty(item.id, item.qty + 1)}
+                      onClick={() => updateQty(item.id, item.qty + 1, item.size)}
                       aria-label={`Increase quantity of ${item.name}`}
                       className="px-2.5 py-1.5 text-ink/70 transition hover:text-gold"
                     >
@@ -65,7 +66,7 @@ export default function CartPage() {
                 <div className="flex flex-col items-end gap-3">
                   <p className="font-semibold">₦{(item.price * item.qty).toLocaleString()}</p>
                   <button
-                    onClick={() => removeFromCart(item.id)}
+                    onClick={() => removeFromCart(item.id, item.size)}
                     aria-label={`Remove ${item.name} from cart`}
                     className="flex items-center gap-1 text-xs text-ink/50 transition hover:text-gold"
                   >
