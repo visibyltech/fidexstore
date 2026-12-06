@@ -69,8 +69,8 @@ export async function POST(request: NextRequest) {
   const stockRaw = Number(formData.get("stock"));
   const stock = Number.isInteger(stockRaw) ? stockRaw : 0;
   const sizeStock: Record<string, number> = {};
-  for (const line of String(formData.get("sizeStock") ?? "").split(/[\\n,]+/)) {
-    const match = line.trim().match(/^([^:]+):\\s*(\\d+)$/);
+  for (const line of String(formData.get("sizeStock") ?? "").split(/[\r\n,]+/)) {
+    const match = line.trim().match(/^([^:]+):\s*(\d+)$/);
     if (match) sizeStock[match[1].trim()] = Number(match[2]);
   }
 
