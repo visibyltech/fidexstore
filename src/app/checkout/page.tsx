@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { CheckCircle2, ArrowRight } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
@@ -14,7 +14,6 @@ import ReviewStep from "../components/checkout/ReviewStep";
 
 export default function CheckoutPage() {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const { user, loading } = useAuth();
   const { items, subtotal, clearCart } = useCart();
 
@@ -45,9 +44,9 @@ export default function CheckoutPage() {
 
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("paystack");
   useEffect(() => {
-    const requested = searchParams.get("payment");
+    const requested = new URLSearchParams(window.location.search).get("payment");
     if (requested === "pay-small-small" || requested === "paystack") setPaymentMethod(requested);
-  }, [searchParams]);
+  }, []);
 
   const total = subtotal + (items.length > 0 ? DELIVERY_FEE : 0);
 
