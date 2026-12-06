@@ -13,7 +13,8 @@ export default function ReviewStep({ paymentMethod, items, delivery, deliveryFee
   const [submitting, setSubmitting] = useState(false), [error, setError] = useState("");
   const contribution = customMode ? Number(customAmount) : dailyAmount;
   const validContribution = Number.isSafeInteger(contribution) && contribution >= 500;
-  const effectiveDailyAmount = validContribution ? Math.min(contribution, total) : 0;\n  const estimatedDays = validContribution ? Math.ceil(total / effectiveDailyAmount) : 0;
+  const effectiveDailyAmount = validContribution ? Math.min(contribution, total) : 0;
+  const estimatedDays = validContribution ? Math.ceil(total / effectiveDailyAmount) : 0;
 
   const submitOrder = async (klumpReference?: string) => {
     const form = new FormData();
@@ -40,7 +41,8 @@ export default function ReviewStep({ paymentMethod, items, delivery, deliveryFee
 
   const placeOrder = async () => {
     setError("");
-    if (paymentMethod === "pay-small-small" && !validContribution) { setError("Choose a daily contribution of at least ₦500."); return; }\n    if (paymentMethod === "pay-small-small" && !recurringConsent) { setError("Please authorize the daily automatic Paystack payments to continue."); return; }
+    if (paymentMethod === "pay-small-small" && !validContribution) { setError("Choose a daily contribution of at least ₦500."); return; }
+    if (paymentMethod === "pay-small-small" && !recurringConsent) { setError("Please authorize the daily automatic Paystack payments to continue."); return; }
     if (paymentMethod === "klump") { handleKlump(); return; }
     setSubmitting(true); const outcome = await submitOrder(); setSubmitting(false);
     if (outcome.error) setError(outcome.error);
