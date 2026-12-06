@@ -32,6 +32,7 @@ type OrderItem = {
   image: string | null;
   price: number;
   qty: number;
+  size?: string | null;
 };
 
 const PAYMENT_LABELS: Record<OrderDetail["payment_method"], string> = {
@@ -205,7 +206,7 @@ export default function AdminOrderDetailPage() {
           {items.map((item) => (
             <div key={item.id} className="flex items-center justify-between text-sm">
               <span>
-                {item.name} <span className="text-ink/40">× {item.qty}</span>
+                {item.name} {item.size && <span className="text-ink/60">· Size {item.size}</span>} <span className="text-ink/40">× {item.qty}</span>
               </span>
               <span className="font-semibold">₦{(item.price * item.qty).toLocaleString()}</span>
             </div>
