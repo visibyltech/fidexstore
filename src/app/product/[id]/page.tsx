@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import ProductImage from "../../components/ProductImage";
 import Link from "next/link";
 import { ArrowLeft, Check, Heart, Minus, Plus, Star } from "lucide-react";
@@ -14,6 +14,7 @@ import type { ApiProduct, ApiProductDetail } from "@/types/api";
 
 export default function ProductDetailPage() {
   const { id } = useParams<{ id: string }>();
+  const router = useRouter();
   const { addToCart } = useCart();
   const { isWishlisted, toggleWishlist } = useWishlist();
 
@@ -21,6 +22,7 @@ export default function ProductDetailPage() {
   const [status, setStatus] = useState<"loading" | "ready" | "not-found">("loading");
   const [related, setRelated] = useState<ShopProduct[]>([]);
   const [qty, setQty] = useState(1);
+  const [selectedSize, setSelectedSize] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const [added, setAdded] = useState(false);
 
@@ -33,6 +35,7 @@ export default function ProductDetailPage() {
         if (cancelled) return;
         setProduct(data.product);
         setQty(1);
+        setSelectedSize("");
         setActiveIndex(0);
         setStatus("ready");
       })
@@ -95,16 +98,30 @@ export default function ProductDetailPage() {
   const rating = Number(product.rating);
   const wishlisted = isWishlisted(product.id);
   const outOfStock = product.stock === 0;
+  const categoryText = `${product.category ?? ""} ${product.category_name ?? ""}`.toLowerCase();
+  const sizeKind = /shoe|footwear|sneaker|boot/.test(categoryText) ? "shoe" : /cloth|apparel|fashion|shirt|dress|wear/.test(categoryText) ? "clothing" : null;
+  const defaultSizes = sizeKind === "shoe" ? Array.from({ length: 10 }, (_, i) => String(i + 36)) : ["S", "M", "L", "XL", "XXL", "XXXL"];
+  const sizeStock = product.size_stock ?? {};
+  const sizeOptions = sizeKind ? (Object.keys(sizeStock).length ? Object.keys(sizeStock) : defaultSizes) : [];
+  const needsSize = Boolean(sizeKind);
+  const selectedSizeAvailable = !needsSize || (Boolean(selectedSize) && (sizeStock[selectedSize] ?? 0) > 0);
   const maxQty = product.stock ?? Infinity;
   const discount = product.old_price
     ? Math.round(((product.old_price - product.price) / product.old_price) * 100)
     : 0;
-  const item = { id: product.id, name: product.name, image, price: product.price };
+  const item = { id: product.id, name: product.name, image, price: product.price, ...(needsSize ? { size: selectedSize } : {}) };
 
   const handleAddToCart = () => {
+    if (!selectedSizeAvailable) return;
     addToCart(item, qty);
     setAdded(true);
     setTimeout(() => setAdded(false), 1500);
+  };
+
+  const buyNow = (payment: "paystack" | "pay-small-small") => {
+    if (!selectedSizeAvailable || outOfStock) return;
+    addToCart(item, qty);
+    router.push(`/checkout?payment=${payment}`);
   };
 
   return (
@@ -197,7 +214,28 @@ export default function ProductDetailPage() {
                 : "In stock, ready to ship"}
           </p>
 
-          <div className="mt-4 flex items-stretch gap-2">
+          {needsSize && (
+            <div className="mt-6">
+              <div className="mb-3 flex items-center justify-between"><p className="text-sm font-semibold">Select size</p><span className="text-xs text-ink/50">Unavailable sizes are disabled</span></div>
+              <div className="flex flex-wrap gap-2">
+                {sizeOptions.map((size) => {
+                  const available = (sizeStock[size] ?? 0) > 0;
+                  return <button key={size} type="button" disabled={!available} onClick={() => setSelectedSize(size)} aria-pressed={selectedSize === size} className={`min-w-12 border px-4 py-3 text-sm font-semibold transition ${!available ? "cursor-not-allowed border-ink/10 bg-ink/5 text-ink/25 line-through" : selectedSize === size ? "border-ink bg-ink text-white" : "border-ink/20 bg-white text-ink hover:border-ink"}`}>
+                    {size}<span className="sr-only">{available ? ", available" : ", unavailable"}</span>
+                  </button>;
+                })}
+              </div>
+              {Object.keys(sizeStock).length === 0 && <p className="mt-2 text-xs text-gold">Sizes are not yet configured for this item. Please check back shortly.</p>}
+              {selectedSize && <p className="mt-2 text-xs text-ink/60">{selectedSize}: {(sizeStock[selectedSize] ?? 0) > 0 ? `Available — ${sizeStock[selectedSize]} in stock` : "Not available"}</p>}
+            </div>
+          )}
+
+          <div className="mt-6 grid grid-cols-2 gap-2">
+            <button type="button" onClick={() => buyNow("pay-small-small")} disabled={outOfStock || !selectedSizeAvailable} className="bg-gold px-3 py-3 text-sm font-semibold text-white transition hover:bg-ink disabled:opacity-40">Pay Small Small</button>
+            <button type="button" onClick={() => buyNow("paystack")} disabled={outOfStock || !selectedSizeAvailable} className="border border-ink px-3 py-3 text-sm font-semibold text-ink transition hover:bg-ink hover:text-white disabled:opacity-40">Buy Now</button>
+          </div>
+
+          <div className="mt-2 flex items-stretch gap-2">
             <div className="flex items-center border border-ink/20">
               <button
                 onClick={() => setQty((q) => Math.max(1, q - 1))}
@@ -220,7 +258,7 @@ export default function ProductDetailPage() {
 
             <button
               onClick={handleAddToCart}
-              disabled={outOfStock}
+              disabled={outOfStock || !selectedSizeAvailable}
               className={`flex flex-1 items-center justify-center gap-2 px-6 py-3 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-40 ${
                 added ? "bg-gold" : "bg-ink hover:bg-gold"
               }`}
