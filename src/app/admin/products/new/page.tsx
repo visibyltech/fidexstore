@@ -11,6 +11,7 @@ export default function NewProductPage() {
     if (values.oldPrice) formData.set("oldPrice", values.oldPrice);
     if (values.description) formData.set("description", values.description);
     formData.set("stock", values.stock);
+    formData.set("sizeStock", values.sizeStock);
     appendGallery(formData, gallery);
 
     const res = await fetch("/api/admin/products", { method: "POST", body: formData });
