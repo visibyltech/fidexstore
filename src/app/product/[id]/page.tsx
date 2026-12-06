@@ -98,8 +98,8 @@ export default function ProductDetailPage() {
   const rating = Number(product.rating);
   const wishlisted = isWishlisted(product.id);
   const outOfStock = product.stock === 0;
-  const categoryText = `${product.category ?? ""} ${product.category_name ?? ""}`.toLowerCase();
-  const sizeKind = /shoe|footwear|sneaker|boot/.test(categoryText) ? "shoe" : /cloth|apparel|fashion|shirt|dress|wear/.test(categoryText) ? "clothing" : null;
+  const categoryText = `${product.category ?? ""} ${product.category_name ?? ""} ${product.name ?? ""} ${product.description ?? ""}`.toLowerCase();
+  const sizeKind = /shoe|footwear|sneaker|boot|timberland|trainer|sandal|heel|loafer/.test(categoryText) ? "shoe" : /cloth|apparel|fashion|shirt|dress|wear/.test(categoryText) ? "clothing" : null;
   const defaultSizes = sizeKind === "shoe" ? Array.from({ length: 10 }, (_, i) => String(i + 36)) : ["S", "M", "L", "XL", "XXL", "XXXL"];
   const sizeStock = product.size_stock ?? {};
   const sizeOptions = sizeKind ? (Object.keys(sizeStock).length ? Object.keys(sizeStock) : defaultSizes) : [];
