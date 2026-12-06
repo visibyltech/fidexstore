@@ -48,6 +48,10 @@ export async function POST(request: NextRequest) {
     const product = productsById.get(entry.id), qty = entry.qty;
     if (!product || !product.is_active) return badRequest("An item in your cart is no longer available. Please remove it and try again.", 409);
     if (qty > MAX_QTY_PER_ITEM) return badRequest(`You can order at most ${MAX_QTY_PER_ITEM} of ${product.name}.`);
+    const categoryDoc = await db.collection("categories").doc(String(product.category_id)).get();
+    const categoryText = `${categoryDoc.data()?.name ?? ""} ${categoryDoc.data()?.slug ?? ""}`.toLowerCase();
+    const requiresSize = /shoe|footwear|sneaker|boot|cloth|apparel|fashion|shirt|dress|wear/.test(categoryText);
+    if (requiresSize && !entry.size) return badRequest(`Please select a size for ${product.name}.`, 409);
     if (entry.size) {
       const available = Number(product.size_stock?.[entry.size] ?? 0);
       if (available < qty) return badRequest(available === 0 ? `Size ${entry.size} of ${product.name} is unavailable.` : `Only ${available} of size ${entry.size} for ${product.name} remain.`, 409);
