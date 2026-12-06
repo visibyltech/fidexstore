@@ -8,7 +8,7 @@ import { createPaystackDailyPlan, initializePaystack } from "@/lib/paystack";
 
 const PAYMENT_METHODS = ["paystack", "pay-small-small", "klump"];
 const MAX_QTY_PER_ITEM = 50;
-type OrderItemInput = { id?: unknown; qty?: unknown };
+type OrderItemInput = { id?: unknown; qty?: unknown; size?: unknown };
 const badRequest = (error: string, status = 400) => NextResponse.json({ error }, { status });
 
 export async function POST(request: NextRequest) {
@@ -30,29 +30,35 @@ export async function POST(request: NextRequest) {
   let itemInputs: OrderItemInput[];
   try { itemInputs = JSON.parse(String(formData.get("items") ?? "[]")); } catch { return badRequest("Invalid items"); }
   if (!Array.isArray(itemInputs) || itemInputs.length === 0) return badRequest("Cart is empty");
-  const quantities = new Map<number, number>();
+  const quantities = new Map<string, { id: number; qty: number; size: string | null }>();
   for (const input of itemInputs) {
-    const id = Number(input.id), qty = Number(input.qty);
-    if (!Number.isInteger(id) || !Number.isInteger(qty) || qty < 1) return badRequest("Invalid item in cart");
-    quantities.set(id, (quantities.get(id) ?? 0) + qty);
+    const id = Number(input.id), qty = Number(input.qty), size = input.size == null ? null : String(input.size).trim();
+    if (!Number.isInteger(id) || !Number.isInteger(qty) || qty < 1 || (input.size != null && !size)) return badRequest("Invalid item in cart");
+    const key = `${id}:${size ?? ""}`, current = quantities.get(key);
+    quantities.set(key, { id, qty: (current?.qty ?? 0) + qty, size });
   }
 
   const db = getDb();
-  const productDocs = await Promise.all([...quantities.keys()].map((id) => db.collection("products").doc(String(id)).get()));
-  const items: { id: number; product_id: number; name: string; image: string | null; price: number; qty: number }[] = [];
+  const productIds = [...new Set([...quantities.values()].map((item) => item.id))];
+  const productDocs = await Promise.all(productIds.map((id) => db.collection("products").doc(String(id)).get()));
+  const productsById = new Map(productDocs.map((doc) => [Number(doc.id), doc.data()]));
+  const items: { id: number; product_id: number; name: string; image: string | null; price: number; qty: number; size: string | null }[] = [];
   let subtotal = 0;
-  for (const doc of productDocs) {
-    const product = doc.data(), qty = quantities.get(Number(doc.id))!;
+  for (const entry of quantities.values()) {
+    const product = productsById.get(entry.id), qty = entry.qty;
     if (!product || !product.is_active) return badRequest("An item in your cart is no longer available. Please remove it and try again.", 409);
     if (qty > MAX_QTY_PER_ITEM) return badRequest(`You can order at most ${MAX_QTY_PER_ITEM} of ${product.name}.`);
-    if (typeof product.stock === "number" && qty > product.stock) return badRequest(product.stock === 0 ? `${product.name} is sold out.` : `Only ${product.stock} of ${product.name} left. Please lower the quantity.`, 409);
+    if (entry.size) {
+      const available = Number(product.size_stock?.[entry.size] ?? 0);
+      if (available < qty) return badRequest(available === 0 ? `Size ${entry.size} of ${product.name} is unavailable.` : `Only ${available} of size ${entry.size} for ${product.name} remain.`, 409);
+    } else if (typeof product.stock === "number" && qty > product.stock) return badRequest(product.stock === 0 ? `${product.name} is sold out.` : `Only ${product.stock} of ${product.name} left. Please lower the quantity.`, 409);
     subtotal += product.price * qty;
-    items.push({ id: await nextId("order_items"), product_id: product.id, name: product.name, image: product.image ?? null, price: product.price, qty });
+    items.push({ id: await nextId("order_items"), product_id: product.id, name: product.name, image: product.image ?? null, price: product.price, qty, size: entry.size });
   }
 
   const deliveryFee = DELIVERY_FEE, total = subtotal + deliveryFee;
   const dailyAmount = paymentMethod === "pay-small-small" ? Number(formData.get("dailyAmount")) : null;
-  if (paymentMethod === "pay-small-small" && (!Number.isSafeInteger(dailyAmount) || dailyAmount! < 500)) return badRequest("Pay Small Small contributions must be at least ₦500 per day");
+  if (paymentMethod === "pay-small-small" && (!Number.isSafeInteger(dailyAmount) || ![1000, 1500].includes(dailyAmount!))) return badRequest("Choose ₦1,000 or ₦1,500 per day for Pay Small Small.");
   const expectedTotal = Number(formData.get("expectedTotal"));
   if (Number.isFinite(expectedTotal) && expectedTotal !== total) return badRequest(`Prices have changed since you started checkout. The new total is ₦${total.toLocaleString()}. Please review your cart and try again.`, 409);
 
