@@ -11,7 +11,7 @@ type WebhookEvent = {
   };
 };
 
-function planCodeOf(value: WebhookEvent["data"] extends infer T ? any : never): string | undefined {
+function planCodeOf(value: string | { plan_code?: string } | undefined): string | undefined {
   if (typeof value === "string") return value;
   return value?.plan_code;
 }
