@@ -52,10 +52,7 @@ export async function POST(request: NextRequest) {
     const categoryText = `${categoryDoc.data()?.name ?? ""} ${categoryDoc.data()?.slug ?? ""}`.toLowerCase();
     const requiresSize = /shoe|footwear|sneaker|boot|cloth|apparel|fashion|shirt|dress|wear/.test(categoryText);
     if (requiresSize && !entry.size) return badRequest(`Please select a size for ${product.name}.`, 409);
-    if (entry.size) {
-      const available = Number(product.size_stock?.[entry.size] ?? 0);
-      if (available < qty) return badRequest(available === 0 ? `Size ${entry.size} of ${product.name} is unavailable.` : `Only ${available} of size ${entry.size} for ${product.name} remain.`, 409);
-    } else if (typeof product.stock === "number" && qty > product.stock) return badRequest(product.stock === 0 ? `${product.name} is sold out.` : `Only ${product.stock} of ${product.name} left. Please lower the quantity.`, 409);
+    if (typeof product.stock === "number" && qty > product.stock) return badRequest(product.stock === 0 ? `${product.name} is sold out.` : `Only ${product.stock} of ${product.name} left. Please lower the quantity.`, 409);
     subtotal += product.price * qty;
     items.push({ id: await nextId("order_items"), product_id: product.id, name: product.name, image: product.image ?? null, price: product.price, qty, size: entry.size });
   }
