@@ -21,7 +21,7 @@ export default function ReviewStep({ paymentMethod, items, delivery, deliveryFee
     form.set("paymentMethod", paymentMethod); form.set("fullName", delivery.fullName); form.set("email", delivery.email);
     form.set("phone", delivery.phone); form.set("address", delivery.address); form.set("city", delivery.city);
     form.set("items", JSON.stringify(items.map((item) => ({ id: item.id, qty: item.qty, size: item.size ?? null })))); form.set("expectedTotal", String(total));
-    if (paymentMethod === "pay-small-small") form.set("dailyAmount", String(effectiveDailyAmount));
+    if (paymentMethod === "pay-small-small") form.set("dailyAmount", String(dailyAmount));
     if (klumpReference) form.set("klumpReference", klumpReference);
     try { const res = await fetch("/api/orders", { method: "POST", body: form }); const data = await res.json(); if (!res.ok) return { error: data.error ?? "Failed to place order" }; return data; }
     catch { return { error: "Failed to place order. Check your connection and try again." }; }
