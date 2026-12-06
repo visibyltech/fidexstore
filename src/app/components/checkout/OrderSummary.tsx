@@ -14,13 +14,13 @@ const OrderSummary = () => {
 
       <div className="mt-4 flex flex-col gap-4 border-b border-ink/10 pb-4">
         {items.map((item) => (
-          <div key={item.id} className="flex items-center gap-3">
+          <div key={`${item.id}-${item.size ?? "default"}`} className="flex items-center gap-3">
             <div className="relative h-14 w-12 shrink-0 overflow-hidden bg-white">
               <ProductImage src={item.image} alt={item.name} fill sizes="48px" className="object-cover" />
             </div>
             <div className="flex-1">
               <p className="text-sm font-medium">{item.name}</p>
-              <p className="text-xs text-ink/50">Qty: {item.qty}</p>
+              <p className="text-xs text-ink/50">Qty: {item.qty}{item.size ? ` · Size ${item.size}` : ""}</p>
             </div>
             <p className="text-sm font-semibold text-gold">
               ₦{(item.price * item.qty).toLocaleString()}

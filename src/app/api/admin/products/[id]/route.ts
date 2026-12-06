@@ -33,6 +33,7 @@ export async function GET(
       price: p.price,
       old_price: p.old_price,
       stock: p.stock,
+      size_stock: p.size_stock ?? {},
       is_active: p.is_active,
       category_id: p.category_id,
     },
@@ -94,6 +95,11 @@ export async function PATCH(
       : existing.old_price;
   const stockRaw = formData.get("stock");
   const stock = stockRaw != null && Number.isInteger(Number(stockRaw)) ? Number(stockRaw) : existing.stock;
+  const sizeStock: Record<string, number> = {};
+  for (const line of String(formData.get("sizeStock") ?? "").split(/[\r\n,]+/)) {
+    const match = line.trim().match(/^([^:]+):\s*(\d+)$/);
+    if (match) sizeStock[match[1].trim()] = Number(match[2]);
+  }
   const isActiveRaw = formData.get("isActive");
   const isActive = isActiveRaw != null ? isActiveRaw === "true" : existing.is_active;
 
@@ -128,6 +134,7 @@ export async function PATCH(
     price,
     old_price: oldPrice,
     stock,
+    size_stock: sizeStock,
     is_active: isActive,
     updated_at: new Date().toISOString(),
   };
@@ -145,6 +152,7 @@ export async function PATCH(
       price: updated.price,
       old_price: updated.old_price,
       stock: updated.stock,
+      size_stock: updated.size_stock,
       is_active: updated.is_active,
       category_id: updated.category_id,
     },

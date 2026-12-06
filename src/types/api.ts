@@ -23,4 +23,5 @@ export type ApiProductDetail = ApiProduct & {
   description: string | null;
   stock: number | null;
   images: string[];
+  size_stock?: Record<string, number>;
 };

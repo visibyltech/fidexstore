@@ -42,7 +42,11 @@ export default function CheckoutPage() {
     setDelivery((d) => ({ ...d, fullName: d.fullName || user.name, email: d.email || user.email }));
   }
 
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("bank-transfer");
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("paystack");
+  useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get("payment");
+    if (requested === "pay-small-small" || requested === "paystack") setPaymentMethod(requested);
+  }, []);
 
   const total = subtotal + (items.length > 0 ? DELIVERY_FEE : 0);
 

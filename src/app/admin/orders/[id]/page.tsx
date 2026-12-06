@@ -9,7 +9,7 @@ type OrderDetail = {
   id: number;
   user_id: number | null;
   status: "pending" | "completed";
-  payment_method: "bank-transfer" | "installments" | "klump";
+  payment_method: "paystack" | "pay-small-small" | "klump";
   full_name: string;
   email: string;
   phone: string;
@@ -18,9 +18,8 @@ type OrderDetail = {
   subtotal: number;
   delivery_fee: number;
   total: number;
-  installment_weeks: number | null;
-  installment_interest_rate: number | null;
-  installment_deposit: number | null;
+  daily_amount: number | null;
+  paid_amount: number | null;
   receipt_filename: string | null;
   has_receipt: boolean;
   created_at: string;
@@ -33,11 +32,12 @@ type OrderItem = {
   image: string | null;
   price: number;
   qty: number;
+  size?: string | null;
 };
 
 const PAYMENT_LABELS: Record<OrderDetail["payment_method"], string> = {
-  "bank-transfer": "Bank Transfer",
-  installments: "Installments",
+  paystack: "Paystack",
+  "pay-small-small": "Pay Small Small",
   klump: "Klump BNPL",
 };
 
@@ -182,18 +182,16 @@ export default function AdminOrderDetailPage() {
               <span className="font-semibold text-ink/70">Total</span>
               <span className="font-semibold text-gold">₦{order.total.toLocaleString()}</span>
             </div>
-            {order.payment_method === "installments" && (
+            {order.payment_method === "pay-small-small" && (
               <>
                 <div className="flex justify-between">
-                  <span className="text-ink/50">Plan</span>
-                  <span className="font-semibold">
-                    {order.installment_weeks} weeks ({order.installment_interest_rate}% interest)
-                  </span>
+                  <span className="text-ink/50">Daily contribution</span>
+                  <span className="font-semibold">₦{order.daily_amount?.toLocaleString()} per day</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-green-600">Initial Deposit (30%)</span>
+                  <span className="text-green-600">Paid so far</span>
                   <span className="font-semibold text-green-600">
-                    ₦{order.installment_deposit?.toLocaleString()}
+                    ₦{order.paid_amount?.toLocaleString()}
                   </span>
                 </div>
               </>
@@ -208,7 +206,7 @@ export default function AdminOrderDetailPage() {
           {items.map((item) => (
             <div key={item.id} className="flex items-center justify-between text-sm">
               <span>
-                {item.name} <span className="text-ink/40">× {item.qty}</span>
+                {item.name} {item.size && <span className="text-ink/60">· Size {item.size}</span>} <span className="text-ink/40">× {item.qty}</span>
               </span>
               <span className="font-semibold">₦{(item.price * item.qty).toLocaleString()}</span>
             </div>

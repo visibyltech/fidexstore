@@ -9,13 +9,14 @@ export type CartItem = {
   image: string;
   price: number;
   qty: number;
+  size?: string;
 };
 
 type CartContextType = {
   items: CartItem[];
   addToCart: (item: Omit<CartItem, "qty">, qty?: number) => void;
-  removeFromCart: (id: number) => void;
-  updateQty: (id: number, qty: number) => void;
+  removeFromCart: (id: number, size?: string) => void;
+  updateQty: (id: number, qty: number, size?: string) => void;
   clearCart: () => void;
   itemCount: number;
   subtotal: number;
@@ -63,23 +64,23 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
 
   const addToCart: CartContextType["addToCart"] = (product, qty = 1) => {
     setItems((prev) => {
-      const existing = prev.find((item) => item.id === product.id);
+      const existing = prev.find((item) => item.id === product.id && item.size === product.size);
       if (existing) {
         return prev.map((item) =>
-          item.id === product.id ? { ...item, qty: item.qty + qty } : item
+          item.id === product.id && item.size === product.size ? { ...item, qty: item.qty + qty } : item
         );
       }
       return [...prev, { ...product, qty }];
     });
   };
 
-  const removeFromCart = (id: number) => {
-    setItems((prev) => prev.filter((item) => item.id !== id));
+  const removeFromCart = (id: number, size?: string) => {
+    setItems((prev) => prev.filter((item) => !(item.id === id && item.size === size)));
   };
 
-  const updateQty = (id: number, qty: number) => {
+  const updateQty = (id: number, qty: number, size?: string) => {
     if (qty < 1) return;
-    setItems((prev) => prev.map((item) => (item.id === id ? { ...item, qty } : item)));
+    setItems((prev) => prev.map((item) => (item.id === id && item.size === size ? { ...item, qty } : item)));
   };
 
   const clearCart = () => setItems([]);

@@ -1,116 +1,23 @@
+"use client";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
-import { whatsappUrl } from "@/lib/site";
-
-const categories = [
-  { name: "Clothing", slug: "clothing" },
-  { name: "Accessories", slug: "accessories" },
-  { name: "Grooming", slug: "grooming" },
-  { name: "Essentials", slug: "essentials" },
+import { useEffect, useState } from "react";
+import { ArrowRight } from "lucide-react";
+const slides = [
+  { src: "/products-fidex/tshirt-black.jpg", alt: "Black Fidex t-shirt" },
+  { src: "/products-fidex/sneakers.jpg", alt: "White canvas sneakers" },
+  { src: "/products-fidex/watch.jpg", alt: "Classic wristwatch" },
+  { src: "/products-fidex/grooming-set.jpg", alt: "Grooming essentials" },
+  { src: "/products-fidex/jeans.jpg", alt: "Denim jeans" },
+  { src: "/products-fidex/sunglasses.jpg", alt: "Sunglasses" },
 ];
-
-const Hero = () => {
-  return (
-    <section className="grid grid-cols-1 border-b border-ink/10 lg:grid-cols-12">
-      <div className="flex flex-col justify-between bg-cream px-4 py-10 md:px-10 md:py-14 lg:col-span-5">
-        <div>
-          <h1 className="display-type text-[clamp(3.25rem,14vw,5.5rem)] text-ink uppercase lg:text-[clamp(3.5rem,5.6vw,6.5rem)]">
-            Style.
-            <br />
-            Confidence.
-            <br />
-            <span className="text-gold">Everything you.</span>
-          </h1>
-          <p className="mt-6 max-w-sm text-base leading-relaxed text-ink/70">
-            Clothing, accessories, grooming and everyday essentials. Every piece is checked by hand
-            before it goes up, and new drops land every week.
-          </p>
-
-          <div className="mt-8 flex flex-wrap items-center gap-6">
-            <Link
-              href="/shop"
-              className="group flex items-center gap-3 bg-gold px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-ink"
-            >
-              Shop the collection
-              <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
-            </Link>
-            <a
-              href={whatsappUrl("Hi Fidex, I'd like to place an order.")}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-sm font-medium text-ink underline decoration-ink/30 underline-offset-4 transition hover:decoration-gold"
-            >
-              Order on WhatsApp
-            </a>
-          </div>
-        </div>
-
-        <nav aria-label="Shop by category" className="mt-12 flex flex-wrap gap-x-6 gap-y-2 border-t border-ink/15 pt-5">
-          {categories.map((category) => (
-            <Link
-              key={category.slug}
-              href={`/shop?category=${category.slug}`}
-              className="group flex items-center gap-1 text-sm text-ink/70 transition hover:text-gold"
-            >
-              {category.name}
-              <ArrowUpRight className="h-3.5 w-3.5 opacity-0 transition group-hover:opacity-100" />
-            </Link>
-          ))}
-        </nav>
-      </div>
-
-      <div className="grid grid-cols-2 grid-rows-2 gap-1 bg-white lg:col-span-7">
-        <HeroTile
-          href="/shop?category=clothing"
-          src="/products-fidex/tshirt-black.jpg"
-          alt="Black crew-neck t-shirt"
-          label="Clothing"
-          className="row-span-2 aspect-3/4 lg:aspect-auto"
-          priority
-        />
-        <HeroTile
-          href="/shop?category=essentials"
-          src="/products-fidex/sneakers.jpg"
-          alt="White canvas sneakers"
-          label="Essentials"
-          className="aspect-square lg:aspect-auto"
-        />
-        <HeroTile
-          href="/shop?category=accessories"
-          src="/products-fidex/watch.jpg"
-          alt="Analogue wristwatch"
-          label="Accessories"
-          className="aspect-square lg:aspect-auto"
-        />
-      </div>
-    </section>
-  );
-};
-
-type HeroTileProps = {
-  href: string;
-  src: string;
-  alt: string;
-  label: string;
-  className?: string;
-  priority?: boolean;
-};
-
-const HeroTile = ({ href, src, alt, label, className = "", priority }: HeroTileProps) => (
-  <Link href={href} className={`group relative overflow-hidden bg-cream lg:min-h-56 ${className}`}>
-    <Image
-      src={src}
-      alt={alt}
-      fill
-      priority={priority}
-      sizes="(min-width: 1024px) 30vw, 50vw"
-      className="object-cover transition duration-500 group-hover:scale-[1.03]"
-    />
-    <span className="absolute bottom-4 left-4 bg-white px-3 py-1.5 text-sm font-medium text-ink transition group-hover:bg-gold group-hover:text-white">
-      {label}
-    </span>
-  </Link>
-);
-
-export default Hero;
+export default function Hero() {
+  const [active, setActive] = useState(0);
+  useEffect(() => { const timer = window.setInterval(() => setActive((n) => (n + 1) % slides.length), 4500); return () => window.clearInterval(timer); }, []);
+  return <section className="relative isolate min-h-[340px] overflow-hidden bg-ink md:min-h-[430px]">
+    {slides.map((slide, i) => <Image key={slide.src} src={slide.src} alt={slide.alt} fill priority={i === 0} sizes="100vw" className={`object-cover transition-opacity duration-1000 ${active === i ? "opacity-100" : "opacity-0"}`} />)}
+    <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/45 to-black/10" />
+    <div className="relative z-10 flex min-h-[340px] flex-col justify-center px-5 py-12 text-white md:min-h-[430px] md:px-12"><p className="text-xs font-semibold uppercase tracking-[0.25em] text-white/80">Fidex Store</p><h1 className="display-type mt-3 max-w-2xl text-5xl uppercase leading-[0.98] md:text-7xl">Style. Confidence. Everything you.</h1><p className="mt-4 max-w-md text-sm text-white/80 md:text-base">Discover clothing, accessories and everyday essentials.</p><Link href="/shop" className="mt-7 flex w-fit items-center gap-3 bg-gold px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-white hover:text-ink">Shop now <ArrowRight className="h-4 w-4" /></Link></div>
+    <div className="absolute bottom-5 right-5 z-20 flex gap-2 md:right-12">{slides.map((slide, i) => <button key={slide.src} type="button" onClick={() => setActive(i)} aria-label={`Show slide ${i + 1}`} aria-current={active === i} className={`h-1.5 rounded-full transition-all ${active === i ? "w-8 bg-white" : "w-3 bg-white/50"}`} />)}</div>
+  </section>;
+}

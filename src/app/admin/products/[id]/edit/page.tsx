@@ -26,6 +26,7 @@ export default function EditProductPage() {
           description: p.description ?? "",
           images: p.images ?? [],
           stock: String(p.stock),
+          sizeStock: Object.entries(p.size_stock ?? {}).map(([size, quantity]) => `${size}:${quantity}`).join("\n"),
           isActive: p.is_active,
         });
       });
@@ -39,6 +40,7 @@ export default function EditProductPage() {
     if (values.oldPrice) formData.set("oldPrice", values.oldPrice);
     formData.set("description", values.description);
     formData.set("stock", values.stock);
+    formData.set("sizeStock", values.sizeStock);
     formData.set("isActive", String(values.isActive));
     appendGallery(formData, gallery);
 
