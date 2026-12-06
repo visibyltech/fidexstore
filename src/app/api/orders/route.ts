@@ -59,7 +59,8 @@ export async function POST(request: NextRequest) {
 
   const deliveryFee = DELIVERY_FEE, total = subtotal + deliveryFee;
   const dailyAmount = paymentMethod === "pay-small-small" ? Number(formData.get("dailyAmount")) : null;
-  if (paymentMethod === "pay-small-small" && (!Number.isSafeInteger(dailyAmount) || ![1000, 1500].includes(dailyAmount!))) return badRequest("Choose ₦1,000 or ₦1,500 per day for Pay Small Small.");
+  const recurringConsent = paymentMethod === "pay-small-small" && formData.get("recurringConsent") === "true";
+  if (paymentMethod === "pay-small-small" && (!Number.isSafeInteger(dailyAmount) || dailyAmount! < 100)) return badRequest("Enter a whole-naira daily contribution of at least ₦100.");
   const expectedTotal = Number(formData.get("expectedTotal"));
   if (Number.isFinite(expectedTotal) && expectedTotal !== total) return badRequest(`Prices have changed since you started checkout. The new total is ₦${total.toLocaleString()}. Please review your cart and try again.`, 409);
 
@@ -78,7 +79,7 @@ export async function POST(request: NextRequest) {
   await orderRef.set({
     id: orderId, user_id: sessionUser.id, status: "pending", payment_method: paymentMethod,
     full_name: fullName, email, phone, address, city, subtotal, delivery_fee: deliveryFee, total,
-    daily_amount: dailyAmount, paid_amount: 0, next_due_date: null, last_reminder_date: null, paystack_subscription_status: null, paystack_plan_code: null,
+    daily_amount: dailyAmount, recurring_debit_consent: recurringConsent, paid_amount: 0, next_due_date: null, last_reminder_date: null, paystack_subscription_status: recurringConsent ? "pending" : "not-authorized", paystack_plan_code: null,
     paystack_reference: null, paystack_status: paymentMethod === "klump" ? "not-applicable" : "pending",
     klump_reference: klumpReference, has_receipt: false, receipt_filename: null, items,
     created_at: new Date().toISOString(),
@@ -90,8 +91,8 @@ export async function POST(request: NextRequest) {
     try {
       let planCode: string | undefined;
       let invoiceLimit = 0;
-      if (paymentMethod === "pay-small-small" && amount < total) {
-        invoiceLimit = Math.max(1, Math.floor(total / amount));
+      if (paymentMethod === "pay-small-small" && recurringConsent && amount < total) {
+        invoiceLimit = Math.max(1, Math.floor((total - amount) / amount));
         const plan = await createPaystackDailyPlan({
           name: `Fidex Order FX-${orderId} Daily Contribution`,
           amountNaira: amount,
@@ -103,7 +104,7 @@ export async function POST(request: NextRequest) {
         email, amountNaira: amount, reference,
         callbackUrl: `${request.nextUrl.origin}/checkout/verify`,
         ...(planCode ? { planCode } : {}),
-        metadata: { order_id: orderId, payment_type: paymentMethod, ...(planCode ? { paystack_plan_code: planCode } : {}) },
+        metadata: { order_id: orderId, payment_type: paymentMethod, recurring_debit_consent: recurringConsent, ...(planCode ? { paystack_plan_code: planCode } : {}) },
       });
       await orderRef.update({
         paystack_reference: reference,
