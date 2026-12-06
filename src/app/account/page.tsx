@@ -4,6 +4,7 @@ import { FormEvent, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "../context/AuthContext";
 import PasswordInput from "../components/PasswordInput";
+import PaySmallSmallPlans from "../components/PaySmallSmallPlans";
 
 export default function AccountPage() {
   const { user, loading } = useAuth();
@@ -67,6 +68,8 @@ export default function AccountPage() {
     <div className="px-4 pt-10 md:px-10">
       <h1 className="display-type text-5xl text-ink md:text-6xl">My account</h1>
       <p className="mt-2 text-sm text-ink/60">Signed in as {user.email}</p>
+
+      <PaySmallSmallPlans />
 
       <div className="mt-10 w-full max-w-sm border-t border-ink/10 pt-8">
         <h2 className="text-lg font-semibold text-ink">Change password</h2>

@@ -7,7 +7,7 @@ import { Eye } from "lucide-react";
 type AdminOrder = {
   id: number;
   status: "pending" | "completed";
-  payment_method: "bank-transfer" | "installments" | "klump";
+  payment_method: "paystack" | "pay-small-small" | "klump";
   full_name: string;
   email: string;
   city: string;
@@ -17,8 +17,8 @@ type AdminOrder = {
 };
 
 const PAYMENT_LABELS: Record<AdminOrder["payment_method"], string> = {
-  "bank-transfer": "Bank Transfer",
-  installments: "Installments",
+  paystack: "Paystack",
+  "pay-small-small": "Pay Small Small",
   klump: "Klump BNPL",
 };
 

@@ -42,7 +42,7 @@ export default function CheckoutPage() {
     setDelivery((d) => ({ ...d, fullName: d.fullName || user.name, email: d.email || user.email }));
   }
 
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("bank-transfer");
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("paystack");
 
   const total = subtotal + (items.length > 0 ? DELIVERY_FEE : 0);
 

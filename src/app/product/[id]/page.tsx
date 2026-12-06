@@ -251,7 +251,7 @@ export default function ProductDetailPage() {
             </div>
             <div className="flex justify-between gap-6 border-b border-ink/10 py-3">
               <dt className="text-ink/60">Payment</dt>
-              <dd className="text-right text-ink">Transfer, Klump, or weekly instalments</dd>
+              <dd className="text-right text-ink">Paystack, Pay Small Small, or Klump</dd>
             </div>
           </dl>
 
