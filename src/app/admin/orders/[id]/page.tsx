@@ -18,9 +18,8 @@ type OrderDetail = {
   subtotal: number;
   delivery_fee: number;
   total: number;
-  installment_weeks: number | null;
-  installment_interest_rate: number | null;
-  installment_deposit: number | null;
+  daily_amount: number | null;
+  paid_amount: number | null;
   receipt_filename: string | null;
   has_receipt: boolean;
   created_at: string;
@@ -182,18 +181,16 @@ export default function AdminOrderDetailPage() {
               <span className="font-semibold text-ink/70">Total</span>
               <span className="font-semibold text-gold">₦{order.total.toLocaleString()}</span>
             </div>
-            {order.payment_method === "installments" && (
+            {order.payment_method === "pay-small-small" && (
               <>
                 <div className="flex justify-between">
-                  <span className="text-ink/50">Plan</span>
-                  <span className="font-semibold">
-                    {order.installment_weeks} weeks ({order.installment_interest_rate}% interest)
-                  </span>
+                  <span className="text-ink/50">Daily contribution</span>
+                  <span className="font-semibold">₦{order.daily_amount?.toLocaleString()} per day</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-green-600">Initial Deposit (30%)</span>
+                  <span className="text-green-600">Paid so far</span>
                   <span className="font-semibold text-green-600">
-                    ₦{order.installment_deposit?.toLocaleString()}
+                    ₦{order.paid_amount?.toLocaleString()}
                   </span>
                 </div>
               </>

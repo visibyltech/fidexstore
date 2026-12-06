@@ -78,7 +78,7 @@ export async function POST(request: NextRequest) {
   });
 
   if (paymentMethod === "paystack" || paymentMethod === "pay-small-small") {
-    const amount = paymentMethod === "paystack" ? total : dailyAmount!;
+    const amount = paymentMethod === "paystack" ? total : Math.min(dailyAmount!, total);
     const reference = `FIDEX-${paymentMethod === "paystack" ? "PAY" : "PSM"}-${orderId}-${Date.now()}`;
     try {
       const initialized = await initializePaystack({ email, amountNaira: amount, reference, callbackUrl: `${request.nextUrl.origin}/checkout/verify`, metadata: { order_id: orderId, payment_type: paymentMethod } });

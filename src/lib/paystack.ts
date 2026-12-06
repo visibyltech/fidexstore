@@ -40,7 +40,8 @@ export async function applyVerifiedPaystackPayment(reference: string, verified: 
     const order = orderSnap.data()!;
     if (Number(verified.amount) !== Math.round(Number(payment.amount) * 100)) throw new Error("Paystack amount does not match the expected payment");
     const now = new Date(), tomorrow = new Date(now);
-    tomorrow.setDate(tomorrow.getDate() + 1);
+    tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
+    tomorrow.setUTCHours(7, 0, 0, 0);
     const paidAt = now.toISOString(), amount = Number(payment.amount);
     if (payment.kind === "full") {
       if (order.payment_method !== "paystack" || amount !== Number(order.total)) throw new Error("Full payment does not match this order");
