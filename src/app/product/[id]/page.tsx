@@ -104,7 +104,7 @@ export default function ProductDetailPage() {
   const sizeStock = product.size_stock ?? {};
   const sizeOptions = sizeKind ? (Object.keys(sizeStock).length ? Object.keys(sizeStock) : defaultSizes) : [];
   const needsSize = Boolean(sizeKind);
-  const selectedSizeAvailable = !needsSize || (Boolean(selectedSize) && (sizeStock[selectedSize] ?? 0) > 0);
+  const selectedSizeAvailable = !needsSize || Boolean(selectedSize);
   const maxQty = product.stock ?? Infinity;
   const discount = product.old_price
     ? Math.round(((product.old_price - product.price) / product.old_price) * 100)
@@ -219,14 +219,14 @@ export default function ProductDetailPage() {
               <div className="mb-3 flex items-center justify-between"><p className="text-sm font-semibold">Select size</p><span className="text-xs text-ink/50">Unavailable sizes are disabled</span></div>
               <div className="flex flex-wrap gap-2">
                 {sizeOptions.map((size) => {
-                  const available = (sizeStock[size] ?? 0) > 0;
+                  const available = true;
                   return <button key={size} type="button" disabled={!available} onClick={() => setSelectedSize(size)} aria-pressed={selectedSize === size} className={`min-w-12 border px-4 py-3 text-sm font-semibold transition ${!available ? "cursor-not-allowed border-ink/10 bg-ink/5 text-ink/25 line-through" : selectedSize === size ? "border-ink bg-ink text-white" : "border-ink/20 bg-white text-ink hover:border-ink"}`}>
                     {size}<span className="sr-only">{available ? ", available" : ", unavailable"}</span>
                   </button>;
                 })}
               </div>
-              {Object.keys(sizeStock).length === 0 && <p className="mt-2 text-xs text-gold">Sizes are not yet configured for this item. Please check back shortly.</p>}
-              {selectedSize && <p className="mt-2 text-xs text-ink/60">{selectedSize}: {(sizeStock[selectedSize] ?? 0) > 0 ? `Available — ${sizeStock[selectedSize]} in stock` : "Not available"}</p>}
+              {<p className="mt-2 text-xs text-ink/50">All listed sizes are currently available. Size inventory tracking is temporarily disabled.</p>}
+              {selectedSize && <p className="mt-2 text-xs text-ink/60">Size {selectedSize} is available.</p>}
             </div>
           )}
 
