@@ -96,8 +96,8 @@ export async function PATCH(
   const stockRaw = formData.get("stock");
   const stock = stockRaw != null && Number.isInteger(Number(stockRaw)) ? Number(stockRaw) : existing.stock;
   const sizeStock: Record<string, number> = {};
-  for (const line of String(formData.get("sizeStock") ?? "").split(/[\\n,]+/)) {
-    const match = line.trim().match(/^([^:]+):\\s*(\\d+)$/);
+  for (const line of String(formData.get("sizeStock") ?? "").split(/[\r\n,]+/)) {
+    const match = line.trim().match(/^([^:]+):\s*(\d+)$/);
     if (match) sizeStock[match[1].trim()] = Number(match[2]);
   }
   const isActiveRaw = formData.get("isActive");
