@@ -2,7 +2,7 @@ import { ArrowRight } from "lucide-react";
 export type PaymentMethod = "paystack" | "pay-small-small" | "klump";
 const methods: { id: PaymentMethod; title: string; subtitle: string }[] = [
   { id: "paystack", title: "Pay once with Paystack", subtitle: "Pay the full amount securely through Paystack." },
-  { id: "pay-small-small", title: "Pay Small Small", subtitle: "Spread your payment into manageable contributions from ₦500 per day." },
+  { id: "pay-small-small", title: "Pay Small Small", subtitle: "Choose automatic daily payments of ₦1,000 or ₦1,500." },
   { id: "klump", title: "Buy Now, Pay Later", subtitle: "Apply for flexible payment options through Klump." },
 ];
 type Props = { selected: PaymentMethod; onSelect: (method: PaymentMethod) => void; onBack: () => void; onContinue: () => void };
