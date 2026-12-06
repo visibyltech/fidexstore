@@ -18,6 +18,7 @@ export type ProductFormValues = {
   description: string;
   images: string[];
   stock: string;
+  sizeStock: string;
   isActive: boolean;
 };
 
@@ -29,6 +30,7 @@ const emptyValues: ProductFormValues = {
   description: "",
   images: [],
   stock: "0",
+  sizeStock: "",
   isActive: true,
 };
 
@@ -308,6 +310,12 @@ const ProductForm = ({ initialValues, submitLabel, onSubmit }: ProductFormProps)
             onChange={(e) => set("description", e.target.value)}
             className="mt-2 w-full border border-ink/20 bg-white px-4 py-3 text-sm placeholder:text-ink/30 focus:border-gold focus:outline-none"
           />
+        </div>
+
+        <div>
+          <label htmlFor="size-stock" className="text-sm font-medium text-ink/80">Size availability (optional)</label>
+          <p className="mt-1 text-xs text-ink/50">Enter one size per line in SIZE:QUANTITY format, e.g. 38:2, 39:0, 40:4 or S:3, M:0, L:5. A zero quantity shows as unavailable.</p>
+          <textarea id="size-stock" rows={4} value={values.sizeStock} onChange={(e) => set("sizeStock", e.target.value)} placeholder={"38:2\n39:0\n40:4\n41:1"} className="mt-2 w-full border border-ink/20 bg-white px-4 py-3 text-sm focus:border-gold focus:outline-none" />
         </div>
 
         <div className="grid grid-cols-2 gap-4">
